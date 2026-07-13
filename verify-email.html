@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mani Nums — Verify your email</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  body{ margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#0F1A2B; color:#E7E1D3; font-family:'IBM Plex Sans',sans-serif; }
+  .card{ max-width:440px; padding:40px; border:1px dashed #2A3B52; border-radius:8px; text-align:center; }
+  h1{ font-family:'Big Shoulders Display'; font-weight:900; text-transform:uppercase; font-size:30px; margin:0 0 14px; }
+  p{ color:#B9B3A4; font-size:15px; line-height:1.6; margin:0 0 22px; }
+  a.btn{ color:#0F1A2B; background:#E8A33D; text-decoration:none; padding:12px 22px; border-radius:2px; font-size:14px; font-weight:600; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="title">Verifying…</h1>
+    <p id="message">Hang on a moment.</p>
+    <a class="btn" href="account.html">Go to my numbers</a>
+  </div>
+
+<script src="config.js"></script>
+<script>
+  const API_BASE = window.FARLINE_API_BASE || 'http://localhost:4000';
+  const token = new URLSearchParams(window.location.search).get('token');
+  const titleEl = document.getElementById('title');
+  const msgEl = document.getElementById('message');
+
+  if (!token) {
+    titleEl.textContent = 'Missing link';
+    msgEl.textContent = 'This page needs a token from your verification email — please use the link Mani Nums sent you.';
+  } else {
+    fetch(`${API_BASE}/api/auth/verify-email?token=${encodeURIComponent(token)}`)
+      .then(r => r.json().then(data => ({ ok: r.ok, data })))
+      .then(({ ok, data }) => {
+        if (ok && data.verified) {
+          titleEl.textContent = 'Email verified';
+          msgEl.textContent = 'You\'re all set — you can now reserve numbers.';
+        } else {
+          titleEl.textContent = 'Link expired';
+          msgEl.textContent = data.error || 'That link is invalid or has expired. Request a new one from your account page.';
+        }
+      })
+      .catch(() => {
+        titleEl.textContent = 'Something went wrong';
+        msgEl.textContent = 'Could not reach the server to verify your email. Try again shortly.';
+      });
+  }
+</script>
+</body>
+</html>

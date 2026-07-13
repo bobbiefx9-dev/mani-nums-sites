@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mani Nums — Number confirmed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  body{
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background:#0F1A2B; color:#E7E1D3; font-family:'IBM Plex Sans',sans-serif;
+  }
+  .card{ max-width:480px; padding:40px; border:1px dashed #2A3B52; border-radius:8px; text-align:center; }
+  h1{ font-family:'Big Shoulders Display'; font-weight:900; text-transform:uppercase; font-size:34px; margin:0 0 14px; }
+  p{ color:#B9B3A4; font-size:15px; line-height:1.6; margin:0 0 22px; }
+  .num{ font-family:'IBM Plex Mono'; color:#E8A33D; font-size:19px; margin-bottom:26px; }
+  a{ color:#0F1A2B; background:#E8A33D; text-decoration:none; padding:12px 22px; border-radius:2px; font-size:14px; font-weight:600; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Line secured</h1>
+    <p id="status">Confirming your payment…</p>
+    <div class="num" id="numLine"></div>
+    <a href="account.html">View your numbers</a>
+  </div>
+
+<script src="config.js"></script>
+<script>
+  // This page just reflects status back to the user. The actual Twilio
+  // purchase happens server-side in the Stripe webhook, not here — never
+  // trust the success_url alone to mean "deliver the product," since a
+  // user can land on this URL without having actually paid (e.g. hitting
+  // back/forward). Fetch real status from your backend using the session_id.
+  const params = new URLSearchParams(window.location.search);
+  const sessionId = params.get('session_id');
+  const statusEl = document.getElementById('status');
+  const numEl = document.getElementById('numLine');
+
+  const API_BASE = window.FARLINE_API_BASE || 'http://localhost:4000';
+
+  if (!sessionId) {
+    statusEl.textContent = 'No session found.';
+  } else {
+    fetch(`${API_BASE}/api/checkout/session/${sessionId}`)
+      .then(r => r.json())
+      .then(data => {
+        if (data.paymentStatus === 'paid') {
+          statusEl.textContent = 'Payment confirmed. Your number is being provisioned — check your Mani Nums inbox shortly.';
+          numEl.textContent = data.phoneNumber || '';
+        } else {
+          statusEl.textContent = 'We could not confirm this payment yet. If you were charged, contact support.';
+        }
+      })
+      .catch(() => {
+        statusEl.textContent = 'Could not reach the server to confirm payment status.';
+      });
+  }
+</script>
+</body>
+</html>
